@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DLC · Win11 模拟器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+    body {
+      overflow: hidden;
+      user-select: none;
+    }
+    .desktop {
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(135deg, #1f1f2e, #111827);
+      position: relative;
+    }
+    .desktop-icon {
+      position: absolute;
+      width: 80px;
+      text-align: center;
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+    .icon-box {
+      font-size: 40px;
+      margin-bottom: 4px;
+    }
+    .taskbar {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 48px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px;
+      margin-bottom: 4px;
+    }
+    .task-item {
+      font-size: 24px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .task-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .clock {
+      color: #d1d5db;
+      font-size: 12px;
+      margin-left: 8px;
+    }
+    .start-menu {
+      position: absolute;
+      bottom: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 440px;
+      background: rgba(20, 20, 35, 0.85);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 20px;
+      display: none;
+      color: #e5e7eb;
+    }
+    .search-box {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #e5e7eb;
+      outline: none;
+      margin-bottom: 16px;
+    }
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .app {
+      text-align: center;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 10px;
+      transition: 0.2s;
+    }
+    .app:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .app-icon {
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+    .app-name {
+      font-size: 11px;
+    }
+    .window {
+      position: absolute;
+      width: 720px;
+      height: 460px;
+      background: rgba(28, 28, 42, 0.9);
+      backdrop-filter: blur(14px);
+      border-radius: 14px;
+      overflow: hidden;
+      display: none;
+    }
+    .win-title {
+      height: 36px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      cursor: move;
+    }
+    .win-title-text {
+      color: #d1d5db;
+      font-size: 13px;
+    }
+    .win-buttons {
+      display: flex;
+      gap: 8px;
+    }
+    .win-btn {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .min { background: #fbbf24; }
+    .max { background: #34d399; }
+    .close { background: #ef4444; }
+    .win-content {
+      padding: 12px;
+      color: #e5e7eb;
+    }
+    .notepad-area {
+      width: 100%;
+      height: 340px;
+      background: #111827;
+      border: none;
+      color: #e5e7eb;
+      padding: 10px;
+      font-size: 14px;
+      resize: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop">
+    <!-- 桌面图标 -->
+    <div class="desktop-icon" style="top:60px;left:40px;" ondblclick="openWin('explorer')">
+      <div class="icon-box">💻</div>
+      <div>此电脑</div>
+    </div>
+    <div class="desktop-icon" style="top:180px;left:40px;" ondblclick="openWin('notepad')">
+      <div class="icon-box">📝</div>
+      <div>记事本</div>
+    </div>
+    <div class="desktop-icon" style="top:300px;left:40px;" ondblclick="openWin('browser')">
+      <div class="icon-box">🌐</div>
+      <div>DLC 浏览器</div>
+    </div>
+
+    <!-- 任务栏 -->
+    <div class="taskbar">
+      <div class="task-item" id="startBtn">⊞</div>
+      <div class="task-item">🔍</div>
+      <div class="task-item">📑</div>
+      <div class="clock">
+        <div id="timeText"></div>
+      </div>
+    </div>
+
+    <!-- 开始菜单 -->
+    <div class="start-menu" id="startMenu">
+      <input class="search-box" placeholder="搜索应用、设置">
+      <div class="app-grid">
+        <div class="app" onclick="openWin('notepad')">
+          <div class="app-icon">📝</div>
+          <div class="app-name">记事本</div>
+        </div>
+        <div class="app" onclick="openWin('explorer')">
+          <div class="app-icon">💻</div>
+          <div class="app-name">资源管理器</div>
+        </div>
+        <div class="app" onclick="openWin('browser')">
+          <div class="app-icon">🌐</div>
+          <div class="app-name">浏览器</div>
+        </div>
+        <div class="app" onclick="openWin('setting')">
+          <div class="app-icon">⚙️</div>
+          <div class="app-name">设置</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 窗口：记事本 -->
+    <div class="window" id="win-notepad">
+      <div class="win-title" onmousedown="dragStart(event, 'win-notepad')">
+        <div class="win-title-text">记事本</div>
+        <div class="win-buttons">
+          <div class="win-btn min" onclick="minWin('win-notepad')"></div>
+          <div class="win-btn max" onclick="maxWin('win-notepad')"></div>
+          <div class="win-btn close" onclick="closeWin('win-notepad')"></div>
+        </div>
+      </div>
+      <div class="win-content">
+        <textarea class="notepad-area" id="noteContent" placeholder="在这里写东西..." oninput="saveNote()"></textarea>
+      </div>
+    </div>
+
+    <!-- 窗口：资源管理器 -->
+    <div class="window" id="win-explorer">
+      <div class="win-title" onmousedown="dragStart(event, 'win-explorer')">
+        <div class="win-title-text">此电脑</div>
+        <div class="win-buttons">
+          <div class="win-btn min" onclick="minWin('win-explorer')"></div>
+          <div class="win-btn max" onclick="maxWin('win-explorer')"></div>
+          <div class="win-btn close" onclick="closeWin('win-explorer')"></div>
+        </div>
+      </div>
+      <div class="win-content">
+        <div>📁 下载</div>
+        <div>📁 文档</div>
+        <div>📁 图片</div>
+        <div>📁 视频</div>
+      </div>
+    </div>
+
+    <!-- 窗口：DLC 浏览器 -->
+    <div class="window" id="win-browser">
+      <div class="win-title" onmousedown="dragStart(event, 'win-browser')">
+        <div class="win-title-text">DLC 浏览器</div>
+        <div class="win-buttons">
+          <div class="win-btn min" onclick="minWin('win-browser')"></div>
+          <div class="win-btn max" onclick="maxWin('win-browser')"></div>
+          <div class="win-btn close" onclick="closeWin('win-browser')"></div>
+        </div>
+      </div>
+      <div class="win-content">
+        <input placeholder="输入网址" style="width:100%;padding:8px;border-radius:8px;background:#1f2937;color:#e5e7eb;border:none;margin-bottom:8px;" id="bUrl">
+        <button onclick="goUrl()">前往</button>
+        <iframe id="bFrame" style="width:100%;height:260px;border-radius:10px;margin-top:8px;"></iframe>
+      </div>
+    </div>
+
+    <!-- 设置 -->
+    <div class="window" id="win-setting">
+      <div class="win-title" onmousedown="dragStart(event, 'win-setting')">
+        <div class="win-title-text">设置</div>
+        <div class="win-buttons">
+          <div class="win-btn min" onclick="minWin('win-setting')"></div>
+          <div class="win-btn max" onclick="maxWin('win-setting')"></div>
+          <div class="win-btn close" onclick="closeWin('win-setting')"></div>
+        </div>
+      </div>
+      <div class="win-content">
+        <h3>系统设置</h3>
+        <p style="margin-top:10px;">版本：DLC Win11 模拟版</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 时间
+    function updateTime() {
+      const d = new Date();
+      document.getElementById("timeText").innerText = d.toLocaleString();
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    // 开始菜单
+    document.getElementById("startBtn").onclick = () => {
+      const m = document.getElementById("startMenu");
+      m.style.display = m.style.display === "block" ? "none" : "block";
+    };
+
+    // 打开窗口
+    function openWin(name) {
+      document.getElementById("startMenu").style.display = "none";
+      const w = document.getElementById("win-" + name);
+      w.style.display = "block";
+      w.style.left = (80 + Math.random() * 160) + "px";
+      w.style.top = (60 + Math.random() * 120) + "px";
+    }
+    function closeWin(id) {
+      document.getElementById(id).style.display = "none";
+    }
+    function minWin(id) {
+      document.getElementById(id).style.display = "none";
+    }
+    function maxWin(id) {
+      const el = document.getElementById(id);
+      el.style.left = "0";
+      el.style.top = "0";
+      el.style.width = "100vw";
+      el.style.height = "100vh";
+    }
+
+    // 拖拽窗口
+    let dragEl, dx, dy;
+    function dragStart(e, id) {
+      dragEl = document.getElementById(id);
+      dx = e.clientX - dragEl.offsetLeft;
+      dy = e.clientY - dragEl.offsetTop;
+    }
+    document.onmousemove = e => {
+      if (dragEl) {
+        dragEl.style.left = (e.clientX - dx) + "px";
+        dragEl.style.top = (e.clientY - dy) + "px";
+      }
+    };
+    document.onmouseup = () => dragEl = null;
+
+    // 记事本本地保存
+    function saveNote() {
+      localStorage.setItem("dlc-note", document.getElementById("noteContent").value);
+    }
+    document.getElementById("noteContent").value = localStorage.getItem("dlc-note") || "";
+
+    // 浏览器跳转
+    function goUrl() {
+      let u = document.getElementById("bUrl").value;
+      if (!u.startsWith("http")) u = "https://" + u;
+      document.getElementById("bFrame").src = u;
+    }
+  </script>
+</body>
+</html>
